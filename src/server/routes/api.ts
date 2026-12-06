@@ -135,7 +135,7 @@ api.post('/submit', async (c) => {
         400
       );
     }
-    const score = scoreExcuse(bossById(daily.bossId), body.picks);
+    const score = scoreExcuse(bossById(daily.bossId), body.picks, bestPossible(daily));
     const result: PlayResult = { picks: body.picks, score };
 
     // Logged-out viewers can play but nothing is saved for them: there is no

@@ -100,6 +100,25 @@ test('scoreExcuse: fired means zero points, survived means points', () => {
   assert.ok(sawFired && sawSurvived, 'both outcomes should occur');
 });
 
+test('the best possible pitch earns the top stamp every day, and a fired one never does', () => {
+  for (let i = 0; i < 365; i++) {
+    const d = dailyFor(day(i));
+    const boss = bossById(d.bossId);
+    const best = bestPossible(d);
+    let top: ReturnType<typeof scoreExcuse> | undefined;
+    for (const w of d.hand.what)
+      for (const t of d.hand.twist)
+        for (const p of d.hand.proof)
+          for (const a of d.hand.ask) {
+            const s = scoreExcuse(boss, { what: w, twist: t, proof: p, ask: a }, best);
+            if (s.points === best) top = s;
+            if (!s.survived) assert.equal(s.verdict, 'fired');
+          }
+    assert.ok(top, `${d.date}: a best pitch exists`);
+    assert.equal(top.verdict, 'great', `${d.date}: best pitch is APPROVED`);
+  }
+});
+
 test('sentenceOf reads as one sentence', () => {
   const d = dailyFor('2026-12-01');
   const t = sentenceOf(firstPicks(d));

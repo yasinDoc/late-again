@@ -402,7 +402,10 @@ const App = () => {
 
   const submit = async (picks: Picks) => {
     if (practice === 'playing' && init) {
-      setPractice({ picks, score: scoreExcuse(bossById(init.daily.bossId), picks) });
+      setPractice({
+        picks,
+        score: scoreExcuse(bossById(init.daily.bossId), picks, init.best),
+      });
       return;
     }
     setBusy(true);

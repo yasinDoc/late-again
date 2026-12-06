@@ -125,7 +125,9 @@ export const sentenceOf = (picks: Partial<Picks>): string => {
   return `Sorry I’m late: ${parts.join(', ')}.`;
 };
 
-export const scoreExcuse = (boss: Boss, picks: Picks): Score => {
+// `best` is the best possible score for the day's hand. When given, the verdict
+// is relative to it, so a (near-)perfect pitch always earns the top stamp.
+export const scoreExcuse = (boss: Boss, picks: Picks, best?: number): Score => {
   const cards = cardsFor(picks);
   const bel = believability(boss, picks);
   let absurd = 0;
@@ -139,8 +141,10 @@ export const scoreExcuse = (boss: Boss, picks: Picks): Score => {
   const points = survived ? Math.round(raw * 10) : 0;
   let verdict: Verdict = 'fired';
   if (survived) {
-    const margin = bel - boss.need;
-    if (raw >= 28 && margin >= 0) verdict = 'great';
+    if (best !== undefined && best > 0) {
+      const pct = points / best;
+      verdict = pct >= 0.85 ? 'great' : pct >= 0.5 ? 'ok' : 'meh';
+    } else if (raw >= 28) verdict = 'great';
     else if (raw >= 16) verdict = 'ok';
     else verdict = 'meh';
   }
