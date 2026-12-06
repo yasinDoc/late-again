@@ -64,7 +64,9 @@ npm run login       # once, with your Reddit account
 npm run dev         # live playtest on your test subreddit
 ```
 
-Then use the moderator menu **Post today's memo** in your subreddit to create a game post.
+The app is registered on developers.reddit.com as `oh-no-late-again` (the `name` in `devvit.json`; if you
+fork this, change it to your own app's name). Then use the moderator menu **Post today's memo** in your
+subreddit to create a game post.
 
 | Script | What it does |
 | --- | --- |

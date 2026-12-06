@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "late-again",
+  "name": "oh-no-late-again",
   "post": {
     "dir": "dist/client",
     "entrypoints": {
