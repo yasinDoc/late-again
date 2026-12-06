@@ -25,7 +25,10 @@ const k = {
   scores: (date: string) => `scores:${date}`,
   excuses: (date: string) => `excuses:${date}`,
   streak: (uid: string) => `streak:${uid}`,
+  claim: (date: string, uid: string) => `claim:${date}:${uid}`,
 };
+
+const DAY = 24 * 3600;
 
 const yesterdayOf = (date: string): string => {
   const d = new Date(`${date}T00:00:00Z`);
@@ -89,11 +92,10 @@ api.get('/init', async (c) => {
   try {
     const date = todayKey();
     const daily = dailyFor(date);
-    const uid = userId ?? 'anon';
     const [username, playedRaw, streak, top, players, ytop] = await Promise.all([
       reddit.getCurrentUsername(),
-      redis.get(k.play(date, uid)),
-      readStreak(uid, date),
+      userId ? redis.get(k.play(date, userId)) : Promise.resolve(undefined),
+      userId ? readStreak(userId, date) : Promise.resolve(0),
       topExcuses(date),
       redis.zCard(k.scores(date)),
       topExcuses(yesterdayOf(date)),
@@ -119,7 +121,6 @@ api.get('/init', async (c) => {
 
 api.post('/submit', async (c) => {
   const { userId } = context;
-  const uid = userId ?? 'anon';
   try {
     const body = await c.req.json<SubmitRequest>();
     // Accept the day the player was actually playing, within a one-day grace
@@ -134,40 +135,61 @@ api.post('/submit', async (c) => {
         400
       );
     }
-    // one pitch per day
-    const existing = await redis.get(k.play(date, uid));
-    if (existing) {
+    const score = scoreExcuse(bossById(daily.bossId), body.picks);
+    const result: PlayResult = { picks: body.picks, score };
+
+    // Logged-out viewers can play but nothing is saved for them: there is no
+    // identity to attach a streak or a one-pitch-a-day limit to.
+    if (!userId) {
+      return c.json<SubmitResponse>({
+        type: 'submit',
+        result,
+        streak: 0,
+        top: await topExcuses(date),
+        players: await redis.zCard(k.scores(date)),
+      });
+    }
+
+    // one pitch per day: the first caller to increment the claim wins, so two
+    // simultaneous submits can never both count
+    if (await redis.get(k.play(date, userId))) {
       return c.json<ErrorResponse>(
         { status: 'error', message: 'already pitched today' },
         409
       );
     }
-    const score = scoreExcuse(bossById(daily.bossId), body.picks);
-    const result: PlayResult = { picks: body.picks, score };
-    const username = (await reddit.getCurrentUsername()) ?? 'anonymous';
+    const claim = await redis.incrBy(k.claim(date, userId), 1);
+    await redis.expire(k.claim(date, userId), 14 * DAY);
+    if (claim !== 1) {
+      return c.json<ErrorResponse>(
+        { status: 'error', message: 'already pitched today' },
+        409
+      );
+    }
 
-    await redis.set(k.play(date, uid), JSON.stringify(result));
-    await redis.zAdd(k.scores(date), { member: uid, score: score.points });
-    await redis.hSet(k.excuses(date), {
-      [uid]: JSON.stringify({ name: username, sentence: score.sentence }),
-    });
-    // daily keys can disappear after two weeks
-    await redis.expire(k.play(date, uid), 14 * 24 * 3600);
-    await redis.expire(k.scores(date), 14 * 24 * 3600);
-    await redis.expire(k.excuses(date), 14 * 24 * 3600);
+    try {
+      const username = (await reddit.getCurrentUsername()) ?? 'anonymous';
+      await redis.set(k.play(date, userId), JSON.stringify(result));
+      await redis.zAdd(k.scores(date), { member: userId, score: score.points });
+      await redis.hSet(k.excuses(date), {
+        [userId]: JSON.stringify({ name: username, sentence: score.sentence }),
+      });
+      // daily keys can disappear after two weeks
+      await redis.expire(k.play(date, userId), 14 * DAY);
+      await redis.expire(k.scores(date), 14 * DAY);
+      await redis.expire(k.excuses(date), 14 * DAY);
+    } catch (error) {
+      // don't lock the player out of a pitch that was never saved
+      await redis.del(k.claim(date, userId));
+      throw error;
+    }
 
     const [streak, top, players] = await Promise.all([
-      bumpStreak(uid, date),
+      bumpStreak(userId, date),
       topExcuses(date),
       redis.zCard(k.scores(date)),
     ]);
-    return c.json<SubmitResponse>({
-      type: 'submit',
-      result,
-      streak,
-      top,
-      players,
-    });
+    return c.json<SubmitResponse>({ type: 'submit', result, streak, top, players });
   } catch (error) {
     console.error('submit failed', error);
     return c.json<ErrorResponse>({ status: 'error', message: 'submit failed' }, 500);

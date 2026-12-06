@@ -72,7 +72,7 @@ Then use the moderator menu **Post today's memo** in your subreddit to create a 
 | `npm run build` | Build client and server into `dist/` |
 | `npm run test:types` | TypeScript project check |
 | `npm run lint` | ESLint |
-| `npm run test:unit` | Unit tests (cards, bosses, daily fairness, scoring) |
+| `npm run test:unit` | Unit tests: game data, daily fairness, scoring, and the API against an in-memory Redis |
 | `npm run deploy` | Type-check, lint, then upload the app (does **not** publish it) |
 
 > **Hackathon note:** upload and playtest the app, but do not submit it for publishing. Submit the
@@ -85,7 +85,7 @@ src/
   shared/   cards.ts  bosses.ts  game.ts  api.ts     game data, scoring, API types (client + server)
   server/   routes/api.ts  menu.ts  scheduler.ts     Hono API, Redis state, daily post
   client/   game.tsx  splash.tsx  Face.tsx  sound.ts  index.css
-test/       game.test.ts                             unit tests
+test/       game.test.ts  api.test.ts  fakes/         unit tests and an in-memory `@devvit/web/server`
 docs/       DESIGN.md  CONTENT.md  *.jpg             deeper docs and screenshots
 devvit.json                                          app config (entrypoints, menu, daily cron)
 ```

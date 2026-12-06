@@ -2,6 +2,19 @@
   "private": true,
   "name": "late-again",
   "version": "0.0.0",
+  "description": "Late Again: a daily Reddit game (Devvit Web) where you lie to your boss and try not to get fired.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yasinDoc/late-again.git"
+  },
+  "homepage": "https://github.com/yasinDoc/late-again#readme",
+  "keywords": [
+    "devvit",
+    "reddit",
+    "game",
+    "daily-game",
+    "hackathon"
+  ],
   "license": "BSD-3-Clause",
   "type": "module",
   "scripts": {
@@ -13,7 +26,7 @@
     "login": "devvit login",
     "prettier": "prettier --write .",
     "test:types": "tsc --build",
-    "test:unit": "esbuild test/game.test.ts --bundle --platform=node --format=esm --outfile=dist/test/game.test.mjs --log-level=error && node --test dist/test/game.test.mjs"
+    "test:unit": "esbuild test/game.test.ts test/api.test.ts --bundle --platform=node --format=esm --outdir=dist/test --out-extension:.js=.mjs --alias:@devvit/web/server=./test/fakes/devvit-server.ts --log-level=error && node --test dist/test/game.test.mjs dist/test/api.test.mjs"
   },
   "engines": {
     "node": ">=24.0.0"

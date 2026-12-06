@@ -191,16 +191,6 @@ button:focus-visible {
   flex: 0 0 auto;
 }
 
-.sheet .re {
-  font-family: var(--label);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  line-height: 14px;
-  margin-bottom: 4px;
-  color: var(--ink-soft);
-}
-
 .seg {
   cursor: pointer;
   padding: 0 1px;
@@ -444,54 +434,6 @@ button:focus-visible {
   line-height: 1.4;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-
-.stat {
-  border: 2px solid var(--ink);
-  background: var(--paper-2);
-  padding: 4px 6px;
-  text-align: center;
-}
-
-.stat b {
-  display: block;
-  font-family: var(--block);
-  font-size: 18px;
-  line-height: 1.1;
-}
-
-.stat span {
-  font-family: var(--label);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
-.board {
-  border: 2px solid var(--ink);
-  background: var(--paper-2);
-  padding: 6px 8px;
-  font-size: 12px;
-  line-height: 1.35;
-}
-
-.board h3 {
-  margin: 0 0 3px;
-  font-family: var(--label);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.board p {
-  margin: 0 0 4px;
-}
-
 .actions {
   display: flex;
   gap: 8px;
@@ -499,15 +441,6 @@ button:focus-visible {
 
 .actions .btn {
   flex: 1;
-}
-
-.foot {
-  font-family: var(--label);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  text-align: center;
 }
 
 .printing {
@@ -539,7 +472,6 @@ button:focus-visible {
 .splash .btn {
   width: 100%;
 }
-
 
 @media (prefers-reduced-motion: reduce) {
   .stamp,
@@ -718,13 +650,6 @@ button:focus-visible {
   color: var(--ink);
 }
 
-.hint {
-  font-family: var(--label);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--ink-soft);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .blink, .talk, .seg.filled { animation: none; }
 }
@@ -892,4 +817,17 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .confetti { display: none; }
   .receipt .line, .receipt .rank, .receipt h3 { animation: none; }
+}
+
+/* announced by screen readers, hidden visually */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

@@ -40,9 +40,12 @@ match.
 | `play:{date}:{userId}` | the user's pitch and score (one per day) |
 | `scores:{date}` | sorted set of userId by points |
 | `excuses:{date}` | hash of userId to `{ name, sentence }` |
-| `streak:{userId}` | `lastDate|count` |
+| `claim:{date}:{userId}` | atomic one-pitch-a-day guard (`incrBy`; only the caller that gets `1` wins) |
+| `streak:{userId}` | `lastDate\|count` |
 
-Daily keys expire after 14 days.
+Daily keys expire after 14 days. If saving a pitch fails after the claim, the claim is released so the
+player is never locked out of a pitch that wasn't stored. Logged-out viewers can play, but nothing is
+saved for them (no identity to attach a streak or a daily limit to).
 
 ## Visual system
 

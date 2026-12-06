@@ -153,7 +153,8 @@ const Playing = ({
             <div className="boss-title">{boss.title}</div>
           </div>
           <div className="speech" aria-live="polite">
-            {speech.text}
+            <span aria-hidden="true">{speech.text}</span>
+            <span className="sr-only">{spoken}</span>
           </div>
         </div>
       </section>
@@ -314,7 +315,8 @@ const Done = ({
             <div className={`stamp${s.survived ? ' good' : ''}`}>{verdictStamp(s.verdict)}</div>
           </div>
           <div className="speech" aria-live="polite">
-            {reply.text}
+            <span aria-hidden="true">{reply.text}</span>
+            <span className="sr-only">{boss.lines[s.verdict]}</span>
           </div>
         </div>
       </div>
